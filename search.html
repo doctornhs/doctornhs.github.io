@@ -41,7 +41,7 @@ function run(push){var v=q.value.trim();
 }
 document.getElementById('sf').addEventListener('submit',function(ev){ev.preventDefault();run(true)});
 q.addEventListener('input',function(){run(true)});
-fetch('search-index.json').then(function(r){return r.json()}).then(function(d){data=d.map(function(e){e._t=ns(e.t);e._s=ns(e.s);e._k=ns(e.k||'');e._b=ns(e.b);return e});
+fetch('search-index.json').then(function(r){return r.json()}).then(function(d){data=d.map(function(e){e.t=e.t||'';e.s=e.s||'';e.b=e.b||'';e.c=e.c||'';e._t=ns(e.t);e._s=ns(e.s);e._k=ns(e.k||'');e._b=ns(e.b);return e});
  var m=/[?&]q=([^&]*)/.exec(location.search);if(m){try{q.value=decodeURIComponent(m[1].replace(/\+/g,' '))}catch(e){q.value=m[1]}}run(false)})
  .catch(function(){meta.textContent='검색 색인을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'});
 })();
