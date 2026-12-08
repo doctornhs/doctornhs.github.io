@@ -1,0 +1,29 @@
+name: site-check
+# push 될 때마다 검색 색인(search-index.json)을 점검하고, 고칠 수 있는 문제는 자동으로 고쳐 다시 커밋합니다.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: site-check
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 100
+      - name: Check and fix search index
+        run: python3 tools/site_check.py --fix
+      - name: Commit fixes
+        run: |
+          if git diff --quiet; then echo "no changes"; exit 0; fi
+          git config user.name "site-check-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "site-check: 검색 색인 자동 수리"
+          git pull --rebase
+          git push

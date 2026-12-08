@@ -1,0 +1,22 @@
+# orthonam.com 작업 규칙 (모든 대화 창 공통)
+
+이 저장소는 GitHub Pages로 바로 공개되는 정적 사이트입니다. 어느 창에서 작업하든 아래 순서를 지켜 주세요.
+
+## 올리기 전 반드시
+1. 작업 시작 전 `git pull` — 다른 창에서 동시에 글을 올립니다.
+2. 글을 추가·수정한 뒤 **push 전에** `python3 tools/site_check.py --fix` 를 실행하고, "사이트 점검 통과"가 나와야 push 합니다.
+   - search-index.json 항목 하나라도 t,u,c,g,d,s,k,b 가 빠지거나 JSON이 깨지면 사이트 검색 전체가 멈춥니다 (2026-12-08 실제 발생).
+3. push 직전에 다시 `git pull --rebase` 후 push.
+
+## 새 칼럼을 올릴 때 함께 고칠 파일 (한국어·영어 둘 다)
+- columns/<slug>.html, en/columns/<slug>.html, og 이미지
+- columns/index.html (목록 + 전체·분야 숫자), area-*.html 분야 목록
+- index.html 홈 최신 글·숫자·분야 카드 숫자
+- search-index.json (항목에 b=본문 텍스트까지 전부), rss.xml, sitemap.xml
+- 기고문은 칼럼이 아니라 press/ 아래에 두고 press.html 목록에 연결합니다.
+
+## 콘텐츠 원칙
+- 임상 사진에는 워터마크, 환자 이름·등록번호·병원 정보는 절대 싣지 않습니다.
+- 날짜는 미래로 쓰지 않습니다.
+
+GitHub Actions(.github/workflows/site-check.yml)도 push 때마다 같은 점검을 돌려, 고칠 수 있는 색인 문제는 자동으로 고쳐 다시 커밋합니다. 그래도 2번은 건너뛰지 마세요.

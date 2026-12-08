@@ -1,0 +1,5 @@
+# GitHub Pages(Jekyll)가 아래 파일을 사이트에 공개하지 않도록 제외합니다.
+exclude:
+  - CLAUDE.md
+  - tools
+  - .github
