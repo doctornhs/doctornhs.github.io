@@ -149,7 +149,6 @@
   if(!m||m[2]==='index')return;
   // 질문 양식의 '미리 채우기' 항목 번호(entry.XXXX)를 알면 넣는다. 비어 있으면 제목을 안내만 한다.
   var QA_FORM='https://docs.google.com/forms/d/e/1FAIpQLSfEZ2-pn2-NlrZhwSC9T0uoXE71foQJCI1RFAaj4FwP26x92Q/viewform',QA_ENTRY='';
-  var MAIL='doctornhs@naver.com';
   var art=document.querySelector('article .wrap')||document.querySelector('article');if(!art)return;
   var h1=art.querySelector('h1');var title=h1?h1.textContent.trim():document.title;
   var e=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
@@ -160,12 +159,8 @@
   ask.innerHTML=en?
     '<p class="ab-t">Questions about this article?</p><p>Send them through the form. Questions that may help others are answered on the <a href="../qna.html">Q&amp;A</a> page with personal details removed.'+(QA_ENTRY?'':' Please mention the article title, <b>'+e(title)+'</b>, in your question.')+'</p><p class="ab-b"><a class="btn" href="'+e(href)+'" target="_blank" rel="noopener">Ask a question</a></p><p class="ab-n">General questions only; I cannot diagnose or read your images. For emergencies, call 119 or go to an emergency room.</p>':
     '<p class="ab-t">이 글을 읽고 궁금한 점이 있으신가요?</p><p>아래 양식으로 보내 주세요. 여러 분께 도움이 될 질문은 개인 정보를 덜어 내고 <a href="../qna.html">묻고 답하기</a>에 답과 함께 올립니다.'+(QA_ENTRY?'':' 질문에 이 글 제목 <b>「'+e(title)+'」</b>을 함께 적어 주시면 더 정확히 답할 수 있습니다.')+'</p><p class="ab-b"><a class="btn" href="'+e(href)+'" target="_blank" rel="noopener">질문하기</a></p><p class="ab-n">이름과 연락처는 받지 않습니다. 개인의 진단이나 영상 판독은 해 드릴 수 없으며, 응급 상황은 119 또는 가까운 응급실로 가세요.</p>';
-  // 2) 새 글 알림
-  var subj=en?'[orthonam] Subscribe to new articles':'[orthonam] 새 글 알림 신청';
-  var body=en?'Please send me an e-mail when a new article is published on orthonam.com.\n\n(To stop, reply with "unsubscribe" at any time.)':'orthonam.com에 새 칼럼이 올라오면 이 이메일 주소로 알려 주세요.\n\n(언제든 \'구독 취소\'라고 답장하면 그만 받습니다.)';
-  var sub=document.createElement('p');sub.className='sub-line';
-  sub.innerHTML=(en?'Want to know when a new article is published? ':'새 글이 올라오면 알려 드릴까요? ')+'<a href="mailto:'+MAIL+'?subject='+encodeURIComponent(subj)+'&amp;body='+encodeURIComponent(body)+'">'+(en?'Sign up by e-mail':'이메일로 알림 신청')+'</a> · <a href="'+(en?'../../rss.xml':'../rss.xml')+'">RSS</a>';
-  ask.appendChild(sub);
+  // 2) 새 글 알림 (아래 공통 함수가 입력 칸을 만든다)
+  var sub=document.createElement('div');sub.setAttribute('data-sub','');ask.appendChild(sub);
   if(share&&share.parentNode)share.parentNode.insertBefore(ask,share);else art.appendChild(ask);
   // 3) QR 보기 (공유 버튼 옆)
   var qsrc=base+'assets/qr/'+(en?'en':'ko')+'/'+m[1]+'/'+m[2]+'.svg';
@@ -184,4 +179,42 @@
       document.addEventListener('keydown',function k(ev){if(ev.key==='Escape'){close();document.removeEventListener('keydown',k);}});
     });
   }
+})();
+
+
+/* 새 글 알림 신청: data-sub 자리에 이메일 입력 칸을 만든다. 신청은 FormSubmit을 거쳐 운영자 메일로 전달된다. */
+(function(){
+  var TO='doctorheeseung@gmail.com';
+  var path=location.pathname.replace(/^\/+/,'');var en=path.indexOf('en/')===0;
+  var depth=path.split('/').length-1;var up=depth>0?Array(depth+1).join('../'):'';
+  var PRIV=up+(en?'en/':'')+'privacy.html',RSS=up+'rss.xml';
+  function build(slot){
+    var f=document.createElement('form');f.className='sub-form';f.setAttribute('novalidate','');
+    var sid='sf-'+Math.random().toString(36).slice(2,8);
+    f.innerHTML='<label class="sf-l" for="'+sid+'">'+(en?'Get an e-mail when a new article is published':'새 글이 올라오면 이메일로 알려 드립니다')+'</label>'+
+      '<div class="sf-row"><input type="email" id="'+sid+'" name="email" autocomplete="email" required placeholder="'+(en?'Your e-mail address':'이메일 주소')+'" aria-label="'+(en?'E-mail address':'이메일 주소')+'">'+
+      '<input type="text" name="_honey" tabindex="-1" autocomplete="off" class="sf-hp" aria-hidden="true">'+
+      '<button type="submit">'+(en?'Subscribe':'알림 신청')+'</button></div>'+
+      '<p class="sf-n">'+(en?'Used only to send new-article notices; unsubscribe any time. <a href="'+PRIV+'">Privacy</a> · <a href="'+RSS+'">RSS</a>':'새 글 소식을 보내는 데만 쓰고, 언제든 그만 받을 수 있습니다. <a href="'+PRIV+'">개인정보 안내</a> · <a href="'+RSS+'">RSS</a>')+'</p>'+
+      '<p class="sf-msg" role="status" aria-live="polite"></p>';
+    var inp=f.querySelector('input[type=email]');
+    var msg=f.querySelector('.sf-msg'),btn=f.querySelector('button');
+    f.addEventListener('submit',function(ev){ev.preventDefault();
+      var v=inp.value.trim();var hp=f.querySelector('.sf-hp');if(hp&&hp.value)return;
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){msg.className='sf-msg err';msg.textContent=en?'Please enter a valid e-mail address.':'이메일 주소를 확인해 주세요.';inp.focus();return;}
+      btn.disabled=true;msg.className='sf-msg';msg.textContent=en?'Sending…':'보내는 중…';
+      fetch('https://formsubmit.co/ajax/'+TO,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
+        body:JSON.stringify({email:v,_subject:'[orthonam] 새 글 알림 신청 / New-article notice sign-up',_template:'table',_captcha:'false',
+          '신청 페이지':location.href.split('#')[0],'언어':en?'English':'한국어'})})
+      .then(function(r){return r.json().catch(function(){return{}}).then(function(d){if(!r.ok||d.success==='false'||d.success===false)throw 0;})})
+      .then(function(){f.reset();msg.className='sf-msg ok';msg.textContent=en?'Thank you. You will get an e-mail when a new article is published.':'신청되었습니다. 새 글이 올라오면 이메일로 알려 드리겠습니다.';})
+      .catch(function(){msg.className='sf-msg err';msg.textContent=en?'It could not be sent. Please try again later.':'보내지 못했습니다. 잠시 뒤 다시 시도해 주세요.';})
+      .then(function(){btn.disabled=false;});
+    });
+    slot.innerHTML='';slot.appendChild(f);
+  }
+  function run(){document.querySelectorAll('[data-sub]').forEach(build);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+  // 칼럼 끝 상자는 다른 스크립트가 나중에 만들 수 있어 한 번 더 찾는다
+  setTimeout(function(){document.querySelectorAll('[data-sub]:empty').forEach(build);},0);
 })();
