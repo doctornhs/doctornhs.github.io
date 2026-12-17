@@ -203,13 +203,16 @@
       var v=inp.value.trim();var hp=f.querySelector('.sf-hp');if(hp&&hp.value)return;
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){msg.className='sf-msg err';msg.textContent=en?'Please enter a valid e-mail address.':'이메일 주소를 확인해 주세요.';inp.focus();return;}
       btn.disabled=true;msg.className='sf-msg';msg.textContent=en?'Sending…':'보내는 중…';
-      fetch('https://formsubmit.co/ajax/'+TO,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
+      var ac=window.AbortController?new AbortController():null,timer=setTimeout(function(){if(ac)ac.abort();},20000);
+      fetch('https://formsubmit.co/ajax/'+TO,{method:'POST',signal:ac?ac.signal:undefined,headers:{'Content-Type':'application/json','Accept':'application/json'},
         body:JSON.stringify({email:v,_subject:'[orthonam] 새 글 알림 신청 / New-article notice sign-up',_template:'table',_captcha:'false',
           '신청 페이지':location.href.split('#')[0],'언어':en?'English':'한국어'})})
       .then(function(r){return r.json().catch(function(){return{}}).then(function(d){if(!r.ok||d.success==='false'||d.success===false)throw 0;})})
       .then(function(){f.reset();msg.className='sf-msg ok';msg.textContent=en?'Thank you. You will get an e-mail when a new article is published.':'신청되었습니다. 새 글이 올라오면 이메일로 알려 드리겠습니다.';})
-      .catch(function(){msg.className='sf-msg err';msg.textContent=en?'It could not be sent. Please try again later.':'보내지 못했습니다. 잠시 뒤 다시 시도해 주세요.';})
-      .then(function(){btn.disabled=false;});
+      .catch(function(){msg.className='sf-msg err';
+        var mt='mailto:'+TO+'?subject='+encodeURIComponent(en?'[orthonam] Subscribe to new articles':'[orthonam] 새 글 알림 신청')+'&body='+encodeURIComponent((en?'Please notify me of new articles at: ':'새 글 알림 받을 주소: ')+v);
+        msg.innerHTML=(en?'It could not be sent just now. Please try again later, or <a href="'+mt+'">sign up by e-mail</a>.':'지금은 신청을 보내지 못했습니다. 잠시 뒤 다시 시도하시거나 <a href="'+mt+'">메일로 신청</a>해 주세요.');})
+      .then(function(){clearTimeout(timer);btn.disabled=false;});
     });
     slot.innerHTML='';slot.appendChild(f);
   }
