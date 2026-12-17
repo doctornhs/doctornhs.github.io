@@ -16,6 +16,9 @@
 - 기고문은 칼럼이 아니라 press/ 아래에 두고 press.html 목록에 연결합니다.
 - 새 글이 맞는 시리즈가 있으면 series.json 해당 시리즈 items에 순서에 맞게 넣습니다 (u, ko, en). 글 끝의 "시리즈 이전·다음 글" 상자와 series.html·en/series.html 목록이 이것을 씁니다 — series.html 목록에도 같은 글을 추가합니다.
 - 증상으로 찾을 만한 글이면 symptom.html·en/symptom.html 안 스크립트의 D 데이터(부위 → 증상 → 글 목록)에 넣습니다.
+- 새 글에 자주 쓰는 정형외과 용어가 있으면 glossary.json에 넣습니다 (ko·en 각각 id, n=대표 표기, t=찾을 표기들, d=풀이). 칼럼 본문에서 처음 나오는 용어에 풀이가 자동으로 뜹니다. glossary.html 목록에도 같은 항목을 추가합니다.
+- 제목 아래 "참고문헌 N편 · 최종 검토" 줄과 검색엔진용 MedicalWebPage·Breadcrumb 정보는 `tools/site_check.py --fix`가 tools/enhance.py로 자동으로 넣습니다. 참고문헌 제목은 `<h2>참고문헌</h2>` / `<h2>References</h2>` 형식을 지키고, 글을 고쳐 다시 검토했다면 저자 상자의 '최종 검토' 날짜를 바꿉니다.
+- 골절 회복 계산기(recovery.html)의 부위별 기간은 칼럼 fracture-healing-time의 표와 같아야 합니다. 표를 고치면 계산기도 함께 고칩니다.
 
 ## 사진
 - 본문 사진은 base64로 박지 않고 assets/img/ 의 WebP 파일로 둡니다. base64로 넣어도 `tools/site_check.py --fix`가 파일로 빼내고 loading="lazy"를 붙입니다.

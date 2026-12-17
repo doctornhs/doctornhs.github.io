@@ -235,6 +235,18 @@ def main():
                 bad = True
     except ImportError as ex:
         print('경고: 사진 분리 도구를 불러오지 못했습니다 (%s)' % ex)
+    # 칼럼·기고문 근거·검토 표시와 검색엔진용 구조화 정보 (tools/enhance.py)
+    try:
+        import enhance
+        ch = enhance.process(fix)
+        if ch:
+            if fix:
+                print('  -> %d개 글에 근거·검토 표시/구조화 정보를 맞췄습니다.' % len(ch))
+            else:
+                print('문제: 근거·검토 표시나 구조화 정보가 맞지 않는 글 %d개 — --fix 로 고치세요' % len(ch))
+                bad = True
+    except ImportError as ex:
+        print('경고: 보강 도구를 불러오지 못했습니다 (%s)' % ex)
     sp = security(fix)
     for p in sp[:10]:
         print('문제:', p)

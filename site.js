@@ -80,3 +80,62 @@
     });
   }).catch(function(){});
 })();
+
+/* 용어 풀이: 칼럼·기고문 본문에서 용어 사전(glossary.json)의 용어를 처음 나올 때 한 번씩 점선 밑줄로 표시하고,
+   누르거나 손가락을 대면 짧은 풀이를 띄운다 */
+(function(){
+  var cs=document.currentScript;var base=(cs&&cs.src)?cs.src.slice(0,cs.src.lastIndexOf('/')+1):'/';
+  var p=location.pathname.replace(/^\/+/,'');var en=false;
+  if(p.indexOf('en/')===0){en=true;p=p.slice(3);}
+  if(!/^(columns|press)\/[^\/]+\.html$/.test(p)||/\/index\.html$/.test(p))return;
+  if(!window.fetch||!document.createTreeWalker)return;
+  fetch(base+'glossary.json').then(function(r){return r.json()}).then(function(G){
+    var list=G[en?'en':'ko'],art=document.querySelector('article .wrap')||document.querySelector('article');if(!art||!list)return;
+    var map={},terms=[];
+    list.forEach(function(g){g.t.forEach(function(t){map[t]=g;terms.push(t)})});
+    terms.sort(function(a,b){return b.length-a.length});
+    var esc=function(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')};
+    var re=new RegExp((en?'\\b(':'(')+terms.map(esc).join('|')+(en?')\\b':')'),'g');
+    var refs=document.querySelector('#refs');var refList=refs&&refs.nextElementSibling;
+    var SKIP='a,h1,h2,h3,h4,figcaption,figure,button,nav,aside,svg,table thead,.evid,.meta,.eyebrow,.share,.series-box,.related,.author-box,.gl,script,style,label,summary';
+    var seen={},nodes=[],w=document.createTreeWalker(art,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+      var e=n.parentElement;if(!e||!n.nodeValue.trim())return NodeFilter.FILTER_REJECT;
+      if(e.closest(SKIP))return NodeFilter.FILTER_REJECT;
+      if(refList&&refList.contains(e))return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT}});
+    while(w.nextNode())nodes.push(w.currentNode);
+    var n=0;
+    nodes.forEach(function(t){
+      var s=t.nodeValue,last=0,frag=null,m;re.lastIndex=0;
+      while((m=re.exec(s))){var g=map[m[1]];if(!g||seen[g.id])continue;seen[g.id]=1;
+        frag=frag||document.createDocumentFragment();
+        frag.appendChild(document.createTextNode(s.slice(last,m.index)));
+        var sp=document.createElement('span');sp.className='gl';sp.tabIndex=0;sp.setAttribute('role','button');
+        sp.setAttribute('data-g',g.id);sp.setAttribute('aria-label',m[1]+(en?': show definition':': 풀이 보기'));sp.textContent=m[1];
+        frag.appendChild(sp);last=m.index+m[1].length;n++;}
+      if(frag){frag.appendChild(document.createTextNode(s.slice(last)));t.parentNode.replaceChild(frag,t);}
+    });
+    if(!n)return;
+    var byId={};list.forEach(function(g){byId[g.id]=g});
+    var pop=document.createElement('div');pop.className='gl-pop';pop.setAttribute('role','tooltip');pop.id='gl-pop';pop.hidden=true;document.body.appendChild(pop);
+    var cur=null,hideT=null;
+    function show(el){clearTimeout(hideT);var g=byId[el.getAttribute('data-g')];if(!g)return;cur=el;
+      pop.innerHTML='';var b=document.createElement('b');b.textContent=g.n;var d=document.createElement('span');d.textContent=g.d;
+      var a=document.createElement('a');a.href='../glossary.html#'+g.id;a.textContent=en?'Glossary →':'용어 사전 →';
+      pop.appendChild(b);pop.appendChild(d);pop.appendChild(a);pop.hidden=false;el.setAttribute('aria-describedby','gl-pop');
+      var r=el.getBoundingClientRect(),pw=Math.min(320,innerWidth-24);pop.style.width=pw+'px';
+      var x=Math.max(12,Math.min(r.left+scrollX,scrollX+innerWidth-pw-12));
+      var y=r.bottom+scrollY+8;pop.style.left=x+'px';pop.style.top=y+'px';
+      var ph=pop.offsetHeight;if(r.bottom+ph+12>innerHeight&&r.top>ph+12)pop.style.top=(r.top+scrollY-ph-8)+'px';}
+    function hide(){hideT=setTimeout(function(){pop.hidden=true;if(cur)cur.removeAttribute('aria-describedby');cur=null},120)}
+    document.addEventListener('mouseover',function(e){var el=e.target.closest&&e.target.closest('.gl');if(el)show(el);else if(e.target.closest&&e.target.closest('.gl-pop'))clearTimeout(hideT);});
+    document.addEventListener('mouseout',function(e){if(e.target.closest&&(e.target.closest('.gl')||e.target.closest('.gl-pop')))hide();});
+    document.addEventListener('focusin',function(e){var el=e.target.closest&&e.target.closest('.gl');if(el)show(el);});
+    document.addEventListener('focusout',function(e){if(e.target.closest&&e.target.closest('.gl'))hide();});
+    document.addEventListener('click',function(e){var el=e.target.closest&&e.target.closest('.gl');
+      if(el){e.preventDefault();if(cur===el&&!pop.hidden){pop.hidden=true;cur=null}else show(el);return;}
+      if(!(e.target.closest&&e.target.closest('.gl-pop'))){pop.hidden=true;cur=null;}});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'){pop.hidden=true;cur=null}
+      else if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('gl')){e.preventDefault();show(e.target)}});
+  }).catch(function(){});
+})();
