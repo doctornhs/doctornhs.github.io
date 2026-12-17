@@ -41,7 +41,30 @@ def targets():
                     yield pre + sub + '/' + f, ('en' if pre else 'ko'), sub
 
 
-def badge(s, lang, kind):
+def load_revs():
+    p = os.path.join(ROOT, 'revisions.json')
+    try:
+        d = json.load(open(p, encoding='utf-8'))
+    except Exception:
+        return {}
+    return {k: sorted(v, key=lambda r: r['d'], reverse=True) for k, v in d.items() if not k.startswith('_') and isinstance(v, list)}
+
+
+REVS = {}
+
+
+def revbox(revs, lang):
+    if not revs:
+        return ''
+    items = ''.join('<li><time datetime="%s">%s</time> %s</li>' % (r['d'], fmt(r['d'], lang), html.escape(r.get(lang) or r.get('ko', ''), quote=False)) for r in revs)
+    if lang == 'ko':
+        head = '수정 이력 %d건 · 최근 <time datetime="%s">%s</time>' % (len(revs), revs[0]['d'], fmt(revs[0]['d'], 'ko'))
+    else:
+        head = '%d revision%s · latest <time datetime="%s">%s</time>' % (len(revs), '' if len(revs) == 1 else 's', revs[0]['d'], fmt(revs[0]['d'], 'en'))
+    return '<details class="revs"><summary>%s</summary><ul>%s</ul></details>' % (head, items)
+
+
+def badge(s, lang, kind, rel=''):
     art = s.find('<article')
     if art < 0:
         return s
@@ -57,6 +80,12 @@ def badge(s, lang, kind):
     rev = rv.group(1) if rv else pub
     if rev < pub:
         rev = pub
+    revs = REVS.get(rel[3:] if rel.startswith('en/') else rel, [])
+    if revs and revs[0]['d'] > rev:
+        rev = revs[0]['d']
+        # 저자 상자의 최종 검토 날짜도 맞춘다
+        s = re.sub(r'(<p class="ab-meta">(?:최종 검토|Last reviewed) )<time datetime="\d{4}-\d{2}-\d{2}">[^<]*</time>',
+                   lambda m: m.group(1) + '<time datetime="%s">%s</time>' % (rev, fmt(rev, lang)), s, count=1)
     if lang == 'ko':
         src = ('<a href="#refs">참고문헌 %d편</a>' % n) if n else ('잡지 기고문' if kind == 'press' else '')
         txt = '%s · 정형외과 전문의 작성·검토 · 최종 검토 <time datetime="%s">%s</time>' % (src, rev, fmt(rev, 'ko'))
@@ -64,8 +93,9 @@ def badge(s, lang, kind):
         src = ('<a href="#refs">%d reference%s</a>' % (n, '' if n == 1 else 's')) if n else ('Magazine article' if kind == 'press' else '')
         txt = '%s · Written and reviewed by an orthopedic surgeon · Last reviewed <time datetime="%s">%s</time>' % (src, rev, fmt(rev, 'en'))
     txt = txt.lstrip(' ·')
-    new = '<p class="evid">%s</p>' % txt
+    new = '<p class="evid">%s</p>' % txt + revbox(revs, lang)
     s = re.sub(r'\s*<p class="evid">.*?</p>', '', s, flags=re.S)
+    s = re.sub(r'<details class="revs">.*?</details>', '', s, flags=re.S)
     mm = re.search(r'<p class="meta">.*?</p>', s[art:], re.S)
     i = art + mm.end()
     return s[:i] + '\n' + new + s[i:], rev, n
@@ -111,11 +141,13 @@ def ld(s, rel, lang, kind, rev):
 
 
 def process(fix):
+    global REVS
+    REVS = load_revs()
     changed = []
     for rel, lang, kind in targets():
         p = os.path.join(ROOT, rel)
         s = open(p, encoding='utf-8').read()
-        r = badge(s, lang, kind)
+        r = badge(s, lang, kind, rel)
         if isinstance(r, str):
             continue
         s2, rev, n = r

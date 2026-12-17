@@ -18,7 +18,7 @@ jobs:
         with:
           fetch-depth: 100
       - name: Install Pillow
-        run: python3 -m pip install --quiet pillow || true
+        run: python3 -m pip install --quiet pillow reportlab || true
       - name: Check and fix search index
         run: python3 tools/site_check.py --fix
       - name: Commit fixes

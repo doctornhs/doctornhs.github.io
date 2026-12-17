@@ -247,6 +247,20 @@ def main():
                 bad = True
     except ImportError as ex:
         print('경고: 보강 도구를 불러오지 못했습니다 (%s)' % ex)
+    # 칼럼마다 진료실용 QR 코드 (tools/qr.py)
+    try:
+        import qr
+        made = qr.process(fix)
+        if made is None:
+            print('경고: reportlab이 없어 QR 코드를 만들지 못했습니다 (pip install reportlab)')
+        elif made:
+            if fix:
+                print('  -> QR 코드 %d개를 만들었습니다.' % len(made))
+            else:
+                print('문제: QR 코드가 없는 글 %d개 — --fix 로 만드세요' % len(made))
+                bad = True
+    except ImportError as ex:
+        print('경고: QR 도구를 불러오지 못했습니다 (%s)' % ex)
     sp = security(fix)
     for p in sp[:10]:
         print('문제:', p)

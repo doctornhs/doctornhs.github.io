@@ -19,6 +19,9 @@
 - 새 글에 자주 쓰는 정형외과 용어가 있으면 glossary.json에 넣습니다 (ko·en 각각 id, n=대표 표기, t=찾을 표기들, d=풀이). 칼럼 본문에서 처음 나오는 용어에 풀이가 자동으로 뜹니다. glossary.html 목록에도 같은 항목을 추가합니다.
 - 제목 아래 "참고문헌 N편 · 최종 검토" 줄과 검색엔진용 MedicalWebPage·Breadcrumb 정보는 `tools/site_check.py --fix`가 tools/enhance.py로 자동으로 넣습니다. 참고문헌 제목은 `<h2>참고문헌</h2>` / `<h2>References</h2>` 형식을 지키고, 글을 고쳐 다시 검토했다면 저자 상자의 '최종 검토' 날짜를 바꿉니다.
 - 골절 회복 계산기(recovery.html)의 부위별 기간은 칼럼 fracture-healing-time의 표와 같아야 합니다. 표를 고치면 계산기도 함께 고칩니다.
+- 발행한 글의 내용을 고치면 revisions.json에 {"d": 날짜, "ko": 고친 내용, "en": ...}을 남깁니다 (오탈자·디자인만 바꾼 것은 제외). 제목 아래 '수정 이력', 저자 상자의 최종 검토 날짜, 검색엔진용 dateModified는 site_check가 맞춥니다.
+- 칼럼마다 진료실용 QR 코드(assets/qr/…svg)는 site_check가 자동으로 만듭니다. 진료실 QR 모음(clinic-qr.html, 검색 제외)의 목록은 새 글을 올릴 때 함께 추가합니다.
+- 칼럼 끝의 질문하기 상자·새 글 알림 신청·QR 버튼은 site.js가 모든 칼럼·기고문에 자동으로 붙입니다. 질문 양식의 '미리 채운 링크' 항목 번호를 알게 되면 site.js의 QA_ENTRY에 넣으면 글 제목이 자동으로 채워집니다.
 
 ## 사진
 - 본문 사진은 base64로 박지 않고 assets/img/ 의 WebP 파일로 둡니다. base64로 넣어도 `tools/site_check.py --fix`가 파일로 빼내고 loading="lazy"를 붙입니다.
