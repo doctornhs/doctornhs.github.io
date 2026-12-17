@@ -1,0 +1,4 @@
+Contact: mailto:doctornhs@naver.com
+Expires: 2027-12-31T23:59:59+09:00
+Preferred-Languages: ko, en
+Canonical: https://orthonam.com/.well-known/security.txt

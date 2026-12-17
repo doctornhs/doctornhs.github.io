@@ -11,6 +11,7 @@
   4. columns/, press/ 의 모든 글이 색인에 있는지 -> 없으면 페이지에서 만들어 추가
   5. 같은 u 가 두 번 들어 있지 않은지 -> 중복 제거
   6. columns/ 의 글이 칼럼 목록(columns/index.html)에 있는지 (경고만)
+  7. 모든 페이지 <head>에 보안 meta(Content-Security-Policy, referrer)가 있는지 -> 없으면 넣음
 
 --fix 없이 실행하면 문제만 보고하고, 문제가 있으면 종료 코드 1을 돌려줍니다.
 GitHub Actions(.github/workflows/site-check.yml)가 push 때마다 --fix 로 자동 실행합니다.
@@ -24,6 +25,18 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIELDS = 'tucgdskb'
+
+# 보안 헤더 (GitHub Pages는 서버 헤더를 못 바꾸므로 모든 페이지 <head>에 meta로 넣는다)
+CSP = ("default-src 'self'; "
+       "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://*.googletagmanager.com; "
+       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+       "font-src 'self' https://fonts.gstatic.com data:; "
+       "img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com https://*.g.doubleclick.net https://www.google.com https://www.google.co.kr; "
+       "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net; "
+       "media-src 'self'; frame-src 'self' https://docs.google.com https://www.youtube-nocookie.com https://www.youtube.com; "
+       "object-src 'none'; base-uri 'self'; form-action 'self' https://docs.google.com; upgrade-insecure-requests")
+SEC_META = ('<meta http-equiv="Content-Security-Policy" content="%s">'
+            '<meta name="referrer" content="strict-origin-when-cross-origin">' % CSP)
 CAT = {
     'ko': {'knee': '무릎', 'fracture': '골절·뼈 건강', 'foot': '발과 발목', 'shoulder': '어깨',
            'hip': '고관절·골반', 'hand': '손·손목', 'tumor': '종양', 'essay': '진료 이야기'},
@@ -178,9 +191,46 @@ def check(lang, fix):
     return problems, warn, changed
 
 
+def security(fix):
+    """모든 HTML 페이지에 보안 meta(CSP, referrer)가 있는지 확인하고, 없으면 넣는다."""
+    problems = []
+    for dp, dn, fn in os.walk(ROOT):
+        dn[:] = [d for d in dn if d not in ('.git', 'tools', '.github', 'node_modules')]
+        for f in fn:
+            if not f.endswith('.html'):
+                continue
+            full = os.path.join(dp, f)
+            rel = os.path.relpath(full, ROOT)
+            with open(full, encoding='utf-8') as fh:
+                h = fh.read()
+            if '<head' not in h:
+                continue  # 네이버 소유 확인 파일 같은 조각 파일
+            if 'http-equiv="Content-Security-Policy"' in h and 'name="referrer"' in h:
+                continue
+            problems.append('%s: 보안 meta(CSP/referrer) 없음' % rel)
+            if fix:
+                h = re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>', '', h)
+                h = re.sub(r'<meta name="referrer"[^>]*>', '', h)
+                m = re.search(r'<meta charset="[^"]*"\s*/?>', h) or re.search(r'<head[^>]*>', h)
+                h = h[:m.end()] + SEC_META + h[m.end():]
+                with open(full, 'w', encoding='utf-8') as fh:
+                    fh.write(h)
+    return problems
+
+
 def main():
     fix = '--fix' in sys.argv
     bad = False
+    sp = security(fix)
+    for p in sp[:10]:
+        print('문제:', p)
+    if len(sp) > 10:
+        print('문제: ... 외 %d개 페이지' % (len(sp) - 10))
+    if sp:
+        if fix:
+            print('  -> %d개 페이지에 보안 meta를 넣었습니다.' % len(sp))
+        else:
+            bad = True
     for lang in ('ko', 'en'):
         problems, warn, changed = check(lang, fix)
         for p in problems:

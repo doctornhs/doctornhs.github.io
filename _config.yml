@@ -3,3 +3,5 @@ exclude:
   - CLAUDE.md
   - tools
   - .github
+include:
+  - .well-known

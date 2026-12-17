@@ -1,3 +1,5 @@
+/* 다른 사이트가 이 페이지를 몰래 액자(iframe)로 띄워 클릭을 가로채는 공격(clickjacking) 방어 */
+(function(){try{if(window.top!==window.self){window.top.location.replace(window.self.location.href);}}catch(e){document.documentElement.style.display='none';}})();
 /* orthonam site helper: search link, font size, clinic notice */
 (function(){
   var cs=document.currentScript;
