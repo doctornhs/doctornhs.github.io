@@ -55,3 +55,28 @@
   function run(){tools();footer();cta();}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
 })();
+
+/* 시리즈 안내: 이 글이 속한 시리즈의 이전·다음 글을 글 끝에 보여 준다 (series.json) */
+(function(){
+  var cs=document.currentScript;var base=(cs&&cs.src)?cs.src.slice(0,cs.src.lastIndexOf('/')+1):'/';
+  var p=location.pathname.replace(/^\/+/,'');var en=false;
+  if(p.indexOf('en/')===0){en=true;p=p.slice(3);}
+  if(!/^(columns|press)\/[^\/]+\.html$/.test(p)||/\/index\.html$/.test(p))return;
+  if(!window.fetch)return;
+  fetch(base+'series.json').then(function(r){return r.json()}).then(function(d){
+    var L=en?'en':'ko',art=document.querySelector('article');if(!art)return;
+    var hits=d.series.filter(function(s){return s.items.some(function(i){return i.u===p})}).slice(0,2);
+    hits.forEach(function(s){
+      var n=-1;s.items.forEach(function(i,k){if(i.u===p)n=k});
+      var e=function(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+      var a=function(i,cls,lab){return i?'<a class="'+cls+'" href="../'+e(i.u)+'"><small>'+lab+'</small>'+e(i[L])+'</a>':'<span></span>'};
+      var box=document.createElement('aside');box.className='series-box';box.setAttribute('aria-label',en?'Series':'시리즈');
+      box.innerHTML='<p class="sb-k">'+(en?'Series':'시리즈')+' · '+(n+1)+' / '+s.items.length+'</p>'+
+        '<p class="sb-t"><a href="../series.html#'+e(s.id)+'">'+e(s[L])+'</a></p>'+
+        '<div class="sb-nav">'+a(s.items[n-1],'pv',en?'← Previous':'← 이전 글')+a(s.items[n+1],'nx',en?'Next →':'다음 글 →')+'</div>'+
+        '<p class="sb-all"><a href="../series.html#'+e(s.id)+'">'+(en?'See the whole reading order':'시리즈 전체 순서 보기')+' →</a></p>';
+      var sh=art.querySelector('.share');
+      if(sh&&sh.parentNode)sh.parentNode.insertBefore(box,sh);else{var w=art.querySelector('.wrap')||art;w.appendChild(box);}
+    });
+  }).catch(function(){});
+})();

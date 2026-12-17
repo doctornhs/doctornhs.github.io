@@ -12,6 +12,7 @@
   5. 같은 u 가 두 번 들어 있지 않은지 -> 중복 제거
   6. columns/ 의 글이 칼럼 목록(columns/index.html)에 있는지 (경고만)
   7. 모든 페이지 <head>에 보안 meta(Content-Security-Policy, referrer)가 있는지 -> 없으면 넣음
+  8. 본문에 base64로 박힌 사진이 있는지 -> assets/img/<해시>.webp 파일로 빼냄 (페이지 속도)
 
 --fix 없이 실행하면 문제만 보고하고, 문제가 있으면 종료 코드 1을 돌려줍니다.
 GitHub Actions(.github/workflows/site-check.yml)가 push 때마다 --fix 로 자동 실행합니다.
@@ -221,6 +222,19 @@ def security(fix):
 def main():
     fix = '--fix' in sys.argv
     bad = False
+    # 본문에 박힌 사진(base64)은 assets/img/ 의 WebP 파일로 빼낸다 (페이지 속도)
+    sys.path.insert(0, os.path.join(ROOT, 'tools'))
+    try:
+        import extract_images
+        pages, n = extract_images.process(fix)
+        if pages:
+            if fix:
+                print('  -> 사진 %d장을 파일로 빼냈습니다 (페이지 %d개).' % (n, len(pages)))
+            else:
+                print('문제: 본문에 박힌 사진 %d장 (페이지 %d개) — --fix 로 파일로 빼내세요' % (n, len(pages)))
+                bad = True
+    except ImportError as ex:
+        print('경고: 사진 분리 도구를 불러오지 못했습니다 (%s)' % ex)
     sp = security(fix)
     for p in sp[:10]:
         print('문제:', p)
@@ -247,6 +261,26 @@ def main():
         if os.path.exists(os.path.join(ROOT, p)) and "e.b=e.b||''" not in read(p):
             print('문제: %s 에 빈 항목 방어 코드가 없습니다' % p)
             bad = True
+    # 시리즈(series.json)와 증상 길잡이(symptom.html)가 가리키는 글이 실제로 있는지
+    sj = os.path.join(ROOT, 'series.json')
+    if os.path.exists(sj):
+        try:
+            data = json.loads(read('series.json'))
+            for s in data['series']:
+                for it in s['items']:
+                    for pre in ('', 'en/'):
+                        if not os.path.exists(os.path.join(ROOT, pre + it['u'])):
+                            print('문제: series.json [%s] 의 글 %s%s 파일이 없습니다 (직접 고쳐야 함)' % (s['id'], pre, it['u']))
+                            bad = True
+        except Exception as ex:
+            print('문제: series.json 을 읽을 수 없습니다 (%s) — 시리즈 안내가 멈춥니다' % ex)
+            bad = True
+    for p, pre in (('symptom.html', ''), ('en/symptom.html', 'en/')):
+        if os.path.exists(os.path.join(ROOT, p)):
+            for u in set(re.findall(r'"u": ?"((?:columns|press)/[^"]+\.html)"', read(p))):
+                if not os.path.exists(os.path.join(ROOT, pre + u)):
+                    print('문제: %s 가 없는 글 %s 를 가리킵니다 (직접 고쳐야 함)' % (p, u))
+                    bad = True
     if not bad:
         print('사이트 점검 통과')
     sys.exit(1 if bad else 0)

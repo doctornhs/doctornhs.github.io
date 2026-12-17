@@ -14,6 +14,11 @@
 - index.html 홈 최신 글·숫자·분야 카드 숫자
 - search-index.json (항목에 b=본문 텍스트까지 전부), rss.xml, sitemap.xml
 - 기고문은 칼럼이 아니라 press/ 아래에 두고 press.html 목록에 연결합니다.
+- 새 글이 맞는 시리즈가 있으면 series.json 해당 시리즈 items에 순서에 맞게 넣습니다 (u, ko, en). 글 끝의 "시리즈 이전·다음 글" 상자와 series.html·en/series.html 목록이 이것을 씁니다 — series.html 목록에도 같은 글을 추가합니다.
+- 증상으로 찾을 만한 글이면 symptom.html·en/symptom.html 안 스크립트의 D 데이터(부위 → 증상 → 글 목록)에 넣습니다.
+
+## 사진
+- 본문 사진은 base64로 박지 않고 assets/img/ 의 WebP 파일로 둡니다. base64로 넣어도 `tools/site_check.py --fix`가 파일로 빼내고 loading="lazy"를 붙입니다.
 
 ## 보안
 - 모든 페이지 <head>에는 보안 meta(Content-Security-Policy, referrer)가 들어갑니다. 새 페이지는 기존 페이지를 복사해 만들면 따라오고, 빠져도 `tools/site_check.py --fix`가 넣어 줍니다.

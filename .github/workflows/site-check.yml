@@ -17,6 +17,8 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2 (변조 방지를 위해 커밋 고정)
         with:
           fetch-depth: 100
+      - name: Install Pillow
+        run: python3 -m pip install --quiet pillow || true
       - name: Check and fix search index
         run: python3 tools/site_check.py --fix
       - name: Commit fixes
