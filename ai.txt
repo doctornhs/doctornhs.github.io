@@ -1,0 +1,4 @@
+# orthonam.com — AI training and data mining are not permitted.
+# 이 사이트의 글과 사진을 AI 학습·데이터 수집에 쓰는 것을 허락하지 않습니다.
+User-Agent: *
+Disallow: /

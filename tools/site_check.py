@@ -261,6 +261,18 @@ def main():
                 bad = True
     except ImportError as ex:
         print('경고: QR 도구를 불러오지 못했습니다 (%s)' % ex)
+    # AI 학습·데이터 수집 거부 표시 (tools/ai_guard.py)
+    try:
+        import ai_guard
+        ch = ai_guard.process(fix)
+        if ch:
+            if fix:
+                print('  -> %d개 페이지에 AI 학습 거부 표시를 맞췄습니다.' % len(ch))
+            else:
+                print('문제: AI 학습 거부 표시가 빠진 페이지 %d개 — --fix 로 고치세요' % len(ch))
+                bad = True
+    except ImportError as ex:
+        print('경고: AI 거부 도구를 불러오지 못했습니다 (%s)' % ex)
     sp = security(fix)
     for p in sp[:10]:
         print('문제:', p)
