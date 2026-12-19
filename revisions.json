@@ -1,3 +1,10 @@
 {
-  "_설명": "칼럼·기고문을 발행한 뒤 내용을 고쳤을 때 여기에 남깁니다. 키는 글 주소(columns/<slug>.html 또는 press/<slug>.html), 값은 [{\"d\": \"YYYY-MM-DD\", \"ko\": \"무엇을 고쳤는지\", \"en\": \"What was changed\"}] 목록입니다. 오탈자나 디자인만 바꾼 것은 적지 않습니다. tools/site_check.py --fix 가 제목 아래 '수정 이력'과 최종 검토 날짜, 검색엔진용 dateModified를 자동으로 맞춥니다."
+  "_설명": "칼럼·기고문을 발행한 뒤 내용을 고쳤을 때 여기에 남깁니다. 키는 글 주소(columns/<slug>.html 또는 press/<slug>.html), 값은 [{\"d\": \"YYYY-MM-DD\", \"ko\": \"무엇을 고쳤는지\", \"en\": \"What was changed\"}] 목록입니다. 오탈자나 디자인만 바꾼 것은 적지 않습니다. tools/site_check.py --fix 가 제목 아래 '수정 이력'과 최종 검토 날짜, 검색엔진용 dateModified를 자동으로 맞춥니다.",
+  "columns/tensor-fascia-lata-tear.html": [
+    {
+      "d": "2026-12-19",
+      "ko": "진찰 소견(오른쪽에서만 패트릭 검사 양성)을 추가했습니다.",
+      "en": "Added the examination finding (Patrick test positive on the right side only)."
+    }
+  ]
 }
