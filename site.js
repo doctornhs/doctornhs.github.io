@@ -1,20 +1,18 @@
 /* 다른 사이트가 이 페이지를 몰래 액자(iframe)로 띄워 클릭을 가로채는 공격(clickjacking) 방어 */
 (function(){try{if(window.top!==window.self){window.top.location.replace(window.self.location.href);}}catch(e){document.documentElement.style.display='none';}})();
-/* orthonam site helper: search link, font size, clinic notice */
+/* orthonam site helper: search link, font size, closing note */
 (function(){
   var cs=document.currentScript;
   var base=(cs&&cs.src)?cs.src.slice(0,cs.src.lastIndexOf('/')+1):'/';
-  /* 진료 안내 문구는 여기 한 곳만 고치면 모든 글에 반영됩니다. tel/url/hours는 비워 두면 표시되지 않습니다. */
-  var CFG={org:'인천힘찬종합병원 정형외과',addr:'인천 남동구 논현로 72',tel:'1899-2220',telLabel:'대표전화 1899-2220',url:'',urlLabel:'진료 예약 안내',hours:''};
+  /* 병원 이름·주소·전화·진료 일정은 글 페이지에 넣지 않습니다. clinic.html(진료 안내) 한 곳에만 둡니다. (2026-12-23) */
   var EN=document.documentElement.lang==='en';
   var pb=EN?base+'en/':base;
-  var T=EN?{org:'Orthopedic Surgery, Incheon Himchan General Hospital',addr:'72 Nonhyeon-ro, Namdong-gu, Incheon, Korea',telLabel:'Main line 1899-2220 (within Korea)',
-    lv:['Normal','Large','Extra large'],srch:'Search this site',srchTxt:'Search',fsA:'Text size: ',fsB:'. Tap to change',fsC:' (tap to change)',fsx:'A',
-    fsrch:'Search site',lang:'한국어',langL:'한국어로 보기',ctaH:'If you need care',ctaP1:'I currently see patients at ',ctaP2:'. Please contact the hospital for appointments and hours.',
-    aside:'Clinic information',contact:'Contact and inquiries',note:'I cannot give personal diagnoses or prescriptions by email through this site. For severe trauma or an emergency, call 119 (Korea) or go to the nearest emergency room.'}
-   :{org:CFG.org,addr:CFG.addr,telLabel:CFG.telLabel,lv:['보통','크게','아주 크게'],srch:'사이트 안에서 검색',srchTxt:'검색',fsA:'글자 크기: ',fsB:'. 누르면 바뀝니다',fsC:' (누르면 바뀝니다)',fsx:'가',
-    fsrch:'사이트 검색',lang:'English',langL:'View in English',ctaH:'진료가 필요하시다면',ctaP1:'현재 ',ctaP2:'에서 진료하고 있습니다. 진료 예약과 시간은 병원으로 문의해 주세요.',
-    aside:'진료 안내',contact:'연락처·문의 안내',note:'이 사이트의 이메일로는 개인의 진단과 처방을 해 드릴 수 없습니다. 심한 외상이나 응급 상황은 119 또는 가까운 응급실로 가세요.'};
+  var T=EN?{lv:['Normal','Large','Extra large'],srch:'Search this site',srchTxt:'Search',fsA:'Text size: ',fsB:'. Tap to change',fsC:' (tap to change)',fsx:'A',
+    fsrch:'Search site',lang:'한국어',langL:'한국어로 보기',ctaH:'If you have symptoms',ctaP:'This page is general medical information. It does not replace an examination, and results differ from person to person. If you have symptoms, please see a doctor near you.',
+    aside:'Before you act on this page',contact:'Corrections and inquiries',note:'I cannot give personal diagnoses or prescriptions by email through this site. For severe trauma or an emergency, call 119 (Korea) or go to the nearest emergency room.'}
+   :{lv:['보통','크게','아주 크게'],srch:'사이트 안에서 검색',srchTxt:'검색',fsA:'글자 크기: ',fsB:'. 누르면 바뀝니다',fsC:' (누르면 바뀝니다)',fsx:'가',
+    fsrch:'사이트 검색',lang:'English',langL:'View in English',ctaH:'증상이 있으시다면',ctaP:'이 글은 일반적인 의학 정보입니다. 같은 병이라도 치료와 결과는 사람마다 다르니, 증상이 있으면 가까운 의료기관에서 진찰을 받으세요.',
+    aside:'읽으신 뒤에',contact:'글 정정·문의',note:'이 사이트의 이메일로는 개인의 진단과 처방을 해 드릴 수 없습니다. 심한 외상이나 응급 상황은 119 또는 가까운 응급실로 가세요.'};
   var LV=T.lv;
   function otherLang(){var root;try{root=new URL(base).pathname}catch(e){root='/'}var p=location.pathname,rest=p.indexOf(root)===0?p.slice(root.length):p.replace(/^\//,'');
     if(EN){rest=rest.replace(/^en\//,'');return root+rest+location.search+location.hash}
@@ -43,11 +41,8 @@
     var slot=document.getElementById('cta-slot'),host=document.querySelector('article .author-box');
     if(!slot&&!host)return;
     var d=document.createElement('aside');d.className='cta-box';d.setAttribute('aria-label',T.aside);
-    var h='<h2>'+T.ctaH+'</h2><p>'+T.ctaP1+'<strong>'+T.org+'</strong>'+(T.addr?(EN?' (':'(')+T.addr+')':'')+T.ctaP2+'</p>';
-    var row='';
-    if(CFG.tel)row+='<a class="p" href="tel:'+CFG.tel.replace(/[^0-9+]/g,'')+'">'+(T.telLabel||CFG.tel)+'</a>';
-    if(CFG.url)row+='<a class="'+(CFG.tel?'':'p')+'" href="'+CFG.url+'" target="_blank" rel="noopener">'+CFG.urlLabel+'</a>';
-    row+='<a href="'+pb+'contact.html">'+T.contact+'</a>';
+    var h='<h2>'+T.ctaH+'</h2><p>'+T.ctaP+'</p>';
+    var row='<a href="'+pb+'contact.html">'+T.contact+'</a>';
     h+='<div class="cta-row">'+row+'</div><p class="cta-note">'+T.note+'</p>';
     d.innerHTML=h;
     if(slot)slot.appendChild(d);else host.parentNode.insertBefore(d,host.nextSibling);

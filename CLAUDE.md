@@ -32,7 +32,7 @@
 - 저장소에 비밀번호·API 키·환자 정보가 담긴 파일(엑셀, 원본 사진, 메모)을 올리지 않습니다. 이 저장소는 전체가 공개입니다.
 
 ## AI 학습 거부
-- robots.txt는 AI 학습용 수집기(GPTBot, ClaudeBot, Google-Extended, CCBot 등)를 막고, 출처 링크를 다는 AI 검색(OAI-SearchBot, Claude-SearchBot, PerplexityBot)과 일반 검색엔진은 허용합니다. 바꿀 때는 원장님과 먼저 상의합니다.
+- robots.txt는 AI 학습용 수집기(GPTBot, ClaudeBot, CCBot 등)를 막고, 출처 링크를 다는 AI 검색(OAI-SearchBot, Claude-SearchBot, PerplexityBot)과 일반 검색엔진은 허용합니다. 구글 제미나이(Google-Extended)는 원장님 지시로 2026-12-23부터 허용합니다. 바꿀 때는 원장님과 먼저 상의합니다.
 - 모든 페이지의 tdm-reservation·noai 메타와 바닥글의 AI 학습 금지 문장은 `tools/site_check.py --fix`가 tools/ai_guard.py로 넣습니다. ai.txt, .well-known/tdmrep.json도 지우지 않습니다.
 
 ## 콘텐츠 원칙

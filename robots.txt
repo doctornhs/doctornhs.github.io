@@ -1,12 +1,11 @@
 # orthonam.com
-# 이 사이트의 글과 사진을 AI 학습·데이터 수집에 쓰는 것을 허락하지 않습니다.
-# Use of this site's text and images for AI training or data mining is not permitted.
+# 아래에서 허용한 서비스를 빼고, 이 사이트의 글과 사진을 AI 학습·데이터 수집에 쓰는 것을 허락하지 않습니다.
+# Except for the services allowed below, use of this site's text and images for AI training or data mining is not permitted.
 
 # AI 학습용 수집기 — 전부 거부 / AI training crawlers — blocked
 User-agent: GPTBot
 User-agent: ClaudeBot
 User-agent: anthropic-ai
-User-agent: Google-Extended
 User-agent: Applebot-Extended
 User-agent: CCBot
 User-agent: Bytespider
@@ -29,6 +28,11 @@ Disallow: /
 User-agent: OAI-SearchBot
 User-agent: Claude-SearchBot
 User-agent: PerplexityBot
+Allow: /
+
+# 구글 제미나이 — 허용 (2026-12-23부터) / Google Gemini — allowed since 2026-12-23
+# 제미나이 답변이 이 사이트를 근거와 출처로 쓸 수 있게 합니다. 구글은 답변 근거와 학습을 따로 고를 수 없습니다.
+User-agent: Google-Extended
 Allow: /
 
 # 일반 검색엔진 (구글·네이버 등) — 허용
