@@ -282,3 +282,7 @@ html[lang=en] body{word-break:normal;overflow-wrap:break-word;hyphens:manual}
 .sf-hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
 .sf-n{font-size:13px;color:var(--mute);margin:8px 0 0!important}.sf-msg{font-size:14px;margin:6px 0 0!important;min-height:1em}.sf-msg.ok{color:#2f6b3a;font-weight:600}.sf-msg.err{color:#a3262f;font-weight:600}
 .home-tools a.wide{grid-column:1/-1;border-left:4px solid var(--accent)}
+
+/* faint "orthonam.com" behind the text of columns and press pieces, so screenshots carry the source. Never drawn over photos. */
+article:has(.author-box){background:url("assets/wm.svg") 50% 0/320px 260px repeat}
+article figure img,article figure svg,article video{background-color:var(--paper)}
