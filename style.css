@@ -284,5 +284,5 @@ html[lang=en] body{word-break:normal;overflow-wrap:break-word;hyphens:manual}
 .home-tools a.wide{grid-column:1/-1;border-left:4px solid var(--accent)}
 
 /* faint "orthonam.com" behind the text of columns and press pieces, so screenshots carry the source. Never drawn over photos. */
-article:has(.author-box){background:url("assets/wm.svg") 50% 0/320px 260px repeat}
+article:has(.author-box,.cat-eyebrow){background:url("assets/wm.svg") 50% 0/320px 260px repeat}
 article figure img,article figure svg,article video{background-color:var(--paper)}
